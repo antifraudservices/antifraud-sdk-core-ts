@@ -14,6 +14,13 @@ test('round-trips a by-reference OpenID4VCI offer without embedding its grant', 
   assert.equal(core.readOpenId4VciOfferReference(launch, issuer), offer)
 })
 
+test('round-trips an age verification offer only when the app opts into that scheme', () => {
+  const launch = core.buildOpenId4VciOfferReference(offer, issuer, 'age-verification')
+  assert.equal(new URL(launch).protocol, 'av-vci:')
+  assert.equal(core.readOpenId4VciOfferReference(launch, issuer, 'age-verification'), offer)
+  assert.throws(() => core.readOpenId4VciOfferReference(launch, issuer), /Invalid OpenID4VCI/u)
+})
+
 test('rejects references outside the trusted HTTPS issuer and ambiguous offers', () => {
   assert.throws(() => core.buildOpenId4VciOfferReference(offer.replace('https:', 'http:'), issuer), /HTTPS/)
   assert.throws(() => core.buildOpenId4VciOfferReference(offer.replace('issuer.example', 'other.example'), issuer), /trusted origin/)
