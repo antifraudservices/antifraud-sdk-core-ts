@@ -7,11 +7,24 @@ import {
   OPENID4VP_FORMAT,
   OPENID4VP_PROFILES,
   buildSdJwtVcCredentialQuery,
+  buildMdocCredentialQuery,
   buildDcqlQuery,
   buildHaipAuthorizationUri,
   createPresentationController,
   createPresentationSessionRepository,
 } from '../dist/index.js'
+
+test('an age verification request asks for one true mdoc element without retaining it', () => {
+  const documentType = 'eu.europa.ec.av.1'
+  const element = 'age_over_18'
+  assert.deepEqual(buildMdocCredentialQuery({
+    id: 'proof_of_age', documentType, claims: [{namespace: documentType, element, values: [true]}],
+  }), {
+    id: 'proof_of_age', format: OPENID4VP_FORMAT.msoMdoc, meta: {doctype_value: documentType},
+    claims: [{path: [documentType, element], intent_to_retain: false, values: [true]}],
+    require_cryptographic_holder_binding: true,
+  })
+})
 
 test('builds a minimal EUDI PID query without retention', () => {
   const query = buildDcqlQuery(OPENID4VP_PROFILES.eudiPid)

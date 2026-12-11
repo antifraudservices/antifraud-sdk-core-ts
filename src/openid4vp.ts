@@ -43,6 +43,7 @@ export const OPENID4VP_PROFILES = {
 export interface DcqlClaim {
   path: readonly string[]
   intent_to_retain?: false
+  values?: readonly (string | number | boolean)[]
 }
 
 export interface DcqlCredential {
@@ -58,8 +59,22 @@ export interface DcqlQuery {
   credential_sets?: readonly { options: readonly (readonly string[])[] }[]
 }
 
-function mdocClaim(namespace: string, claim: string): DcqlClaim {
-  return { path: [namespace, claim], intent_to_retain: false }
+function mdocClaim(namespace: string, claim: string, values?: DcqlClaim['values']): DcqlClaim {
+  return { path: [namespace, claim], intent_to_retain: false, ...(values ? { values } : {}) }
+}
+
+export function buildMdocCredentialQuery(input: {
+  id: string
+  documentType: string
+  claims: readonly {namespace: string; element: string; values?: DcqlClaim['values']}[]
+}): DcqlCredential {
+  return {
+    id: input.id,
+    format: OPENID4VP_FORMAT.msoMdoc,
+    meta: { doctype_value: input.documentType },
+    claims: input.claims.map(({ namespace, element, values }) => mdocClaim(namespace, element, values)),
+    require_cryptographic_holder_binding: true,
+  }
 }
 
 export function buildSdJwtVcCredentialQuery(input: {

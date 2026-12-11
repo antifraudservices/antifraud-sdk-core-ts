@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Build holder-bound OpenID4VP requests for selected ISO mdoc elements and
+  open by-reference Proof of Age offers with the age-verification wallet scheme.
+
 ## 0.2.0 - 2026-11-22
 
 - Build and validate by-reference OpenID4VCI offer launch URIs against a trusted HTTPS origin.
